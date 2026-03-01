@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Suites géométriques — points (à associer)</title>
+
+  <!-- Plotly via CDN (ok pour GitHub Pages) -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <style>
+    :root{
+      --gap-x: 40px;   /* espace horizontal */
+      --gap-y: 46px;   /* espace vertical */
+      --plot-h: 320px; /* hauteur des graphiques (plus grand) */
+      --plot-w: 360px; /* largeur (ajuste si besoin) */
+    }
+    body{
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #111;
+      background: #fff;
+    }
+    .page{
+      padding: 16px;
+      max-width: calc(3 * var(--plot-w) + 2 * var(--gap-x) + 40px);
+      margin: 0 auto;
+    }
+    .grid{
+      display: grid;
+      grid-template-columns: repeat(3, var(--plot-w));
+      gap: var(--gap-y) var(--gap-x);
+      justify-content: center;
+      align-items: start;
+    }
+    .card{
+      width: var(--plot-w);
+    }
+    .num{
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      margin: 0 0 6px 0; /* numéro au-dessus */
+    }
+    .plot{
+      height: var(--plot-h);
+      border: 0;
+    }
+    .footer{
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .footer .qs{
+      margin: 6px 0 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Responsive : passe à 2 colonnes puis 1 colonne */
+    @media (max-width: 1180px){
+      .grid{ grid-template-columns: repeat(2, var(--plot-w)); }
+      .page{ max-width: calc(2 * var(--plot-w) + var(--gap-x) + 40px); }
+    }
+    @media (max-width: 780px){
+      .grid{ grid-template-columns: 1fr; }
+      .card{ width: 100%; }
+      .plot{ width: 100%; }
+      :root{ --plot-w: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div id="grid" class="grid"></div>
+
+    <div class="footer">
+      <div><strong>Raisons possibles :</strong></div>
+      <div class="qs">q ∈ { 0.4, 0.9, 1, 1.2, 2.5, 10, −0.1, −0.5, −2 }</div>
+      <div><strong>Question :</strong> Associer à chaque graphique (1 à 9) la raison <em>q</em> correspondante.</div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Données / paramètres pédagogiques ----
+    const u0 = 3;
+
+    // Ordre des graphes : ici c’est l’ordre “tel que créé”.
+    // Si tu veux brouiller pour les élèves, mélange ce tableau.
+    const configs = [
+      { q: 0.4,  nMax: 10 },
+      { q: 1.2,  nMax: 10 },
+      { q: 1.0,  nMax: 10, yRange: [0, 6] },     // constant => échelle fixe pratique
+      { q: 2.5,  nMax: 10 },
+      { q: -0.5, nMax: 10, yRange: [-3.5, 3.5] },
+      { q: -2.0, nMax: 10 },
+      { q: 0.9,  nMax: 10 },
+      { q: 10.0, nMax: 5  },                    // limiter pour lisibilité
+      { q: -0.1, nMax: 10, yRange: [-3.5, 3.5] }
+    ];
+
+    // ---- Aides : format sans séparateur de milliers ----
+    // (pas de 30,000 / 30 000 — on retire le groupement)
+    const fmtNoGroup = new Intl.NumberFormat('fr-FR', {
+      useGrouping: false,
+      maximumFractionDigits: 12
+    });
+
+    function computeSeries(q, nMax){
+      const x = [];
+      const y = [];
+      for(let n=0; n<=nMax; n++){
+        x.push(n);
+        y.push(u0 * Math.pow(q, n));
+      }
+      return {x, y};
+    }
+
+    function autoRange(y){
+      let ymin = Math.min(...y);
+      let ymax = Math.max(...y);
+      if (ymin === ymax){
+        // cas constant
+        return [ymin - 1, ymax + 1];
+      }
+      const pad = 0.08 * (ymax - ymin);
+      return [ymin - pad, ymax + pad];
+    }
+
+    function makeTicks(range, count=6){
+      const [a, b] = range;
+      const step = (b - a) / (count - 1);
+      const vals = [];
+      const text = [];
+      for(let i=0; i<count; i++){
+        const v = a + i*step;
+        vals.push(v);
+        // texte de tick sans groupement (pas de séparateur de milliers)
+        text.push(fmtNoGroup.format(v));
+      }
+      return {vals, text};
+    }
+
+    // ---- Construction du DOM (9 cartes) ----
+    const grid = document.getElementById('grid');
+    configs.forEach((cfg, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const num = document.createElement('div');
+      num.className = 'num';
+      num.textContent = String(idx + 1);
+
+      const plot = document.createElement('div');
+      plot.className = 'plot';
+      plot.id = 'plot-' + (idx + 1);
+
+      card.appendChild(num);
+      card.appendChild(plot);
+      grid.appendChild(card);
+    });
+
+    // ---- Tracé des graphes ----
+    configs.forEach((cfg, idx) => {
+      const {x, y} = computeSeries(cfg.q, cfg.nMax);
+
+      const yRange = cfg.yRange ?? autoRange(y);
+      const xRange = [0, cfg.nMax];
+
+      // ticks sans séparateur de milliers
+      const yt = makeTicks(yRange, 6);
+      const xt = { vals: Array.from({length: cfg.nMax + 1}, (_,i)=>i).filter(v => v%2===0),
+                   text: Array.from({length: cfg.nMax + 1}, (_,i)=>i).filter(v => v%2===0).map(v => String(v)) };
+
+      const trace = {
+        type: 'scatter',
+        mode: 'markers',
+        x, y,
+        marker: { size: 7 },   // points only, pas de ligne
+        hoverinfo: 'skip'
+      };
+
+      const layout = {
+        margin: { l: 46, r: 10, t: 8, b: 34 },
+        xaxis: {
+          range: xRange,
+          showgrid: true,
+          zeroline: false,
+          ticks: 'outside',
+          tickmode: 'array',
+          tickvals: xt.vals,
+          ticktext: xt.text,
+          title: { text: '' } // pas de titre d’axe
+        },
+        yaxis: {
+          range: yRange,
+          showgrid: true,
+          zeroline: false,
+          ticks: 'outside',
+          tickmode: 'array',
+          tickvals: yt.vals,
+          ticktext: yt.text,
+          title: { text: '' } // pas de titre d’axe
+        },
+        showlegend: false
+      };
+
+      const config = {
+        responsive: true,
+        displayModeBar: false
+      };
+
+      Plotly.newPlot('plot-' + (idx + 1), [trace], layout, config);
+    });
+  </script>
+</body>
+</html>
