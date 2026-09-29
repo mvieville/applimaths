@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diviser avec astuce — 10 questions</title>
+<style>
+:root{color-scheme:light;--ink:#183b3b;--muted:#526666;--accent:#116960;--line:#d6e2dd;--paper:#fffefb}*{box-sizing:border-box}body{margin:0;background:#eff3ee;color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif}main{max-width:880px;margin:36px auto;padding:0 22px 40px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;font-weight:750;color:var(--accent)}h1{font-size:clamp(30px,6vw,46px);line-height:1.12;letter-spacing:-.035em;margin:12px 0}p{margin:10px 0}.intro{color:var(--muted);max-width:650px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.chips span{background:#dfeae2;border-radius:20px;padding:4px 13px;font-size:14px;font-weight:650}.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 8px 35px #183b3b06}.status{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:8px}progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin:0 0 24px}.questions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.question{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:15px 12px;min-width:0}.number{font-size:12px;color:var(--muted);min-width:20px}.expression{font-weight:650;white-space:nowrap;font-size:19px}input{min-width:0;width:90px;flex:1;padding:10px 6px;border:1px solid #8baba4;border-radius:8px;background:white;color:var(--ink);font:inherit;text-align:center}input[readonly]{background:#f0f3ef}input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e1a742;outline-offset:3px}input[aria-invalid=true]{border:2px solid #aa4338}button{font:inherit;font-weight:650;cursor:pointer;border-radius:10px;border:1px solid var(--accent);padding:12px 20px;background:var(--accent);color:white}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.6;cursor:default}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.help{font-size:14px;color:var(--muted)}#error{color:#9b322b;font-weight:600}#results{margin-top:24px}#results:focus{outline:none}h2{font-size:26px;margin:0 0 8px}.score{font-size:38px;font-weight:800;color:var(--accent)}.correction{border-top:1px solid var(--line);padding:17px 0}.correction:last-child{padding-bottom:0}.correction h3{font-size:18px;margin:0}.badge{font-size:13px;font-weight:700;display:inline-block;border-radius:5px;padding:2px 8px;margin:0 0 7px}.ok{background:#e0f1e6;color:#245d38}.wrong{background:#fff0df;color:#8b451b}.steps{background:#f0f4ef;border-radius:8px;padding:10px 13px;margin-top:8px}.answer{font-size:15px;color:var(--muted)}footer{font-size:13px;color:var(--muted);margin-top:24px} [hidden]{display:none!important}@media(max-width:620px){main{margin:20px auto;padding:0 14px 24px}.panel{padding:18px}.questions{grid-template-columns:1fr}.question{padding:12px 14px}input{max-width:140px;margin-left:auto}.status{flex-wrap:wrap}.actions button{width:100%}}@media print{body{background:white}main{max-width:none;margin:0}.panel{box-shadow:none}.actions,footer,#exercise{display:none}.correction{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Calcul mental · Première</div><h1>Diviser avec astuce</h1><p class="intro">10 calculs pour t’entraîner, sans calculatrice. Saisis tes réponses, puis découvre ton score et les méthodes de calcul.</p><div class="chips" aria-label="Diviseurs travaillés"><span>÷ 4</span><span>÷ 5</span><span>÷ 8</span><span>÷ 20</span><span>÷ 25</span><span>÷ 50</span></div></header>
+<noscript><p>Active JavaScript dans ton navigateur pour utiliser cet exerciceur.</p></noscript>
+<form id="exercise" class="panel" novalidate>
+<div class="status"><strong id="series">Série 1</strong><span id="progressText" aria-live="polite">0 réponse sur 10</span></div><progress id="progress" value="0" max="10" aria-label="Nombre de réponses saisies"></progress>
+<div id="questions" class="questions"></div>
+<p class="help">Écris un entier ou un nombre décimal. La virgule et le point sont acceptés : 3,5 ou 3.5.</p>
+<p id="error" role="alert" hidden></p><div class="actions"><button id="submit" type="submit">Terminer et voir la correction</button></div>
+</form>
+<section id="results" class="panel" hidden tabindex="-1" aria-labelledby="resultTitle"><div class="eyebrow">Bilan de la série</div><h2 id="resultTitle">Ta correction</h2><div id="score" class="score"></div><p id="feedback"></p><div id="corrections"></div><div class="actions"><button id="retry" type="button">Nouvelle série de 10 questions</button></div></section>
+<footer>À chaque série : les six diviseurs, cinq résultats entiers et cinq résultats décimaux, dont un inférieur à 1. Aucun compte nécessaire. Tes réponses ne sont pas envoyées ni enregistrées.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n.toFixed(8)).toString().replace('.',',');
+const range=(a,b,f)=>Array.from({length:b-a+1},(_,i)=>f(a+i));
+const templates=[
+[4,range(6,18,q=>4*q)],[8,range(6,18,q=>8*q)],[20,range(6,18,q=>20*q)],
+[25,[150,250,350,450]],[5,range(6,18,q=>5*q)],
+[4,range(3,9,q=>4*q+2)],[8,range(3,9,q=>8*q+4)],[20,range(3,9,q=>20*q+10)],
+[25,[30,35,40,45,55,60,65,70,80,85,90,95]],[50,[15,20,30,35,40,45]]];
+function generate(previous=[]){
+ const questions=templates.map(([d,pool])=>{const options=pool.filter(n=>!previous.some(q=>q.n===n&&q.d===d));const n=options[Math.floor(Math.random()*options.length)];return {n,d,result:n/d};});
+ for(let i=questions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[questions[i],questions[j]]=[questions[j],questions[i]];}
+ return questions;
+}
+function parseAnswer(raw){const s=raw.trim();if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s))return null;const n=Number(s.replace(',','.'));return Number.isFinite(n)?n:null;}
+function method(q){const {n,d}=q;
+ if(d===4||d===8){const count=d===4?2:3;let x=n;const steps=[];for(let i=0;i<count;i++){steps.push(`${fmt(x)} ÷ 2 = ${fmt(x/2)}`);x/=2;}return {tip:`Prendre la moitié ${count===2?'deux':'trois'} fois de suite.`,steps:steps.join(' ; ')};}
+ const scale=d===20||d===5?10:100;const intermediate=n/scale;
+ const operation=d===20?'÷':'×';const factor=d===25?4:2;
+ return {tip:`Diviser par ${scale}, puis ${operation==='÷'?'diviser':'multiplier'} par ${factor}.`,steps:`${fmt(n)} ÷ ${scale} = ${fmt(intermediate)} ; ${fmt(intermediate)} ${operation} ${factor} = ${fmt(q.result)}`};
+}
+let questions=[],series=0,finished=false;
+function start(){questions=generate(questions);series++;finished=false;$('series').textContent=`Série ${series}`;$('questions').replaceChildren();$('results').hidden=true;$('error').hidden=true;$('submit').disabled=false;
+ questions.forEach((q,i)=>{const row=document.createElement('div');row.className='question';const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');const label=document.createElement('label');label.className='expression';label.htmlFor=`q${i}`;label.textContent=`${q.n} ÷ ${q.d} =`;const input=document.createElement('input');input.id=`q${i}`;input.type='text';input.inputMode='decimal';input.autocomplete='off';input.spellcheck=false;input.maxLength=24;input.setAttribute('aria-label',`Question ${i+1} : ${q.n} divisé par ${q.d}`);input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');$('error').hidden=true;updateProgress();});row.append(num,label,input);$('questions').append(row);});updateProgress();}
+function updateProgress(){const count=questions.filter((_,i)=>$(`q${i}`).value.trim()!=='').length;$('progress').value=count;$('progressText').textContent=`${count} réponse${count>1?'s':''} sur 10`;}
+$('exercise').addEventListener('submit',event=>{event.preventDefault();if(finished)return;const answers=questions.map((_,i)=>parseAnswer($(`q${i}`).value));const invalid=answers.findIndex(a=>a===null);if(invalid!==-1){const input=$(`q${invalid}`);$('error').textContent=input.value.trim()===''?`Complète la question ${invalid+1} avant de terminer.`:`À la question ${invalid+1}, écris uniquement un nombre, par exemple 4 ou 2,5.`;$('error').hidden=false;input.setAttribute('aria-invalid','true');input.focus();return;}
+ finished=true;$('submit').disabled=true;$('error').hidden=true;let score=0;$('corrections').replaceChildren();
+ questions.forEach((q,i)=>{const correct=Math.abs(answers[i]-q.result)<1e-9;if(correct)score++;$(`q${i}`).readOnly=true;const card=document.createElement('article');card.className='correction';const badge=document.createElement('span');badge.className=`badge ${correct?'ok':'wrong'}`;badge.textContent=correct?'✓ Bonne réponse':'À corriger';const title=document.createElement('h3');title.textContent=`${i+1}. ${q.n} ÷ ${q.d} = ${fmt(q.result)}`;const response=document.createElement('p');response.className='answer';response.textContent=`Ta réponse : ${$(`q${i}`).value.trim()}`;const m=method(q);const tip=document.createElement('p');tip.textContent=m.tip;const steps=document.createElement('p');steps.className='steps';steps.textContent=m.steps;card.append(badge,title,response,tip,steps);$('corrections').append(card);});
+ $('score').textContent=`${score} / 10`;$('feedback').textContent=score===10?'Tout est juste ! Tu peux essayer une nouvelle série.':score>=7?'Les méthodes se mettent en place. Reprends les calculs à corriger ci-dessous.':'Prends le temps de suivre les étapes de chaque correction, puis essaie une nouvelle série.';$('results').hidden=false;$('results').focus();$('results').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('retry').addEventListener('click',()=>{start();$('q0').focus();$('exercise').scrollIntoView({behavior:'smooth',block:'start'});});
+start();
+</script></body></html>
