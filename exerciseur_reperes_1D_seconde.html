@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exerciseur – Repères à une dimension</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#667085;
+    --line:#d9dee8;
+    --accent:#315efb;
+    --accent2:#eef2ff;
+    --ok:#138a4b;
+    --okbg:#eaf8f0;
+    --bad:#c0372b;
+    --badbg:#fff0ee;
+    --shadow:0 8px 24px rgba(26,38,70,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.45;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+  header{
+    background:linear-gradient(135deg,#fff,#f7f9ff);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px 24px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 6px}
+  header p{margin:0;color:var(--muted)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{
+    border:0;border-radius:10px;padding:10px 15px;font-weight:700;
+    cursor:pointer;font-size:.98rem;
+  }
+  button.primary{background:var(--accent);color:#fff}
+  button.secondary{background:var(--accent2);color:#263da8}
+  button.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(49,94,251,.25);outline-offset:2px}
+  .scorebox{
+    display:none;margin-top:14px;padding:12px 14px;border-radius:12px;
+    background:#f8fafc;border:1px solid var(--line);font-weight:750
+  }
+  .scorebox.show{display:block}
+  .exercise{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 20px 18px;margin:16px 0;box-shadow:var(--shadow)
+  }
+  .exercise h2{
+    margin:0 0 4px;font-size:1.18rem;display:flex;justify-content:space-between;
+    gap:14px;align-items:baseline
+  }
+  .pts{font-size:.9rem;color:var(--muted);white-space:nowrap}
+  .prompt{margin:8px 0 14px}
+  .answers{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  label.answer{
+    display:flex;align-items:center;gap:6px;background:#fafbfe;border:1px solid var(--line);
+    padding:7px 9px;border-radius:10px
+  }
+  input[type="text"]{
+    width:90px;padding:8px 9px;border:1px solid #b9c1cf;border-radius:8px;
+    font-size:1rem;background:white
+  }
+  .axis-box{overflow-x:auto;padding:4px 0 2px}
+  svg.axis{width:100%;min-width:680px;height:115px;display:block;touch-action:none}
+  .axis-line{stroke:#111827;stroke-width:2}
+  .tick{stroke:#111827;stroke-width:1.2}
+  .tick.major{stroke-width:2}
+  .axis-label{font-size:14px;fill:#111827}
+  .point-label{font-size:16px;font-weight:700;fill:#315efb}
+  .point-dot{fill:#315efb;stroke:#fff;stroke-width:2}
+  .target-dot{fill:#315efb;stroke:#fff;stroke-width:2}
+  .target-dot.correct{fill:var(--ok)}
+  .target-dot.wrong{fill:var(--bad)}
+  .feedback{min-height:22px;margin-top:10px;font-size:.95rem}
+  .feedback.ok{color:var(--ok);font-weight:650}
+  .feedback.bad{color:var(--bad);font-weight:650}
+  .correct-answer{color:var(--muted);font-weight:500}
+  .point-chooser{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .point-chooser button{padding:8px 12px;background:#f2f4f7;color:#344054}
+  .point-chooser button.active{background:var(--accent);color:white}
+  .hint{font-size:.9rem;color:var(--muted);margin:8px 0}
+  .statusline{
+    display:flex;justify-content:space-between;gap:10px;align-items:center;
+    padding-top:6px;color:var(--muted);font-size:.9rem
+  }
+  .badge{
+    display:inline-block;padding:3px 8px;border-radius:999px;background:#f2f4f7;
+    font-size:.82rem;color:#475467
+  }
+  .after-correction input.correct{border-color:var(--ok);background:var(--okbg)}
+  .after-correction input.wrong{border-color:var(--bad);background:var(--badbg)}
+  @media(max-width:600px){
+    .wrap{padding:12px 10px 40px}
+    header,.exercise{padding:16px}
+    .exercise h2{align-items:flex-start}
+    input[type="text"]{width:78px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Repères à une dimension</h1>
+  <p>Exerciseur de seconde – 4 exercices, 20 points. Sans calculatrice.</p>
+  <div class="toolbar">
+    <button class="primary" id="checkBtn">Corriger</button>
+    <button class="secondary" id="newBtn">Nouvelle série</button>
+    <button class="ghost" id="resetBtn">Effacer mes réponses</button>
+  </div>
+  <div class="scorebox" id="scorebox" aria-live="polite"></div>
+</header>
+
+<section class="exercise" id="ex1">
+  <h2><span>Exercice 1 – Lire des abscisses</span><span class="pts">/ 4</span></h2>
+  <p class="prompt">Donner l’abscisse des points <strong>A</strong>, <strong>B</strong>, <strong>C</strong> et <strong>D</strong>.</p>
+  <div class="axis-box"><svg class="axis" id="axis1" viewBox="0 0 800 115"></svg></div>
+  <div class="answers" id="answers1"></div>
+  <div class="feedback" id="fb1"></div>
+</section>
+
+<section class="exercise" id="ex2">
+  <h2><span>Exercice 2 – Comprendre une graduation</span><span class="pts">/ 6</span></h2>
+  <p class="prompt">Par quel nombre chaque point est-il repéré ?</p>
+  <div id="subaxes2"></div>
+  <div class="feedback" id="fb2"></div>
+</section>
+
+<section class="exercise" id="ex3">
+  <h2><span>Exercice 3 – Placer des nombres décimaux</span><span class="pts">/ 4</span></h2>
+  <p class="prompt" id="prompt3"></p>
+  <div class="point-chooser" id="chooser3"></div>
+  <p class="hint">Sélectionne un point, puis clique sur la droite graduée. Tu peux recliquer pour le déplacer.</p>
+  <div class="axis-box"><svg class="axis" id="axis3" viewBox="0 0 800 115"></svg></div>
+  <div class="feedback" id="fb3"></div>
+</section>
+
+<section class="exercise" id="ex4">
+  <h2><span>Exercice 4 – Placer des fractions</span><span class="pts">/ 6</span></h2>
+  <p class="prompt" id="prompt4"></p>
+  <div class="point-chooser" id="chooser4"></div>
+  <p class="hint">Tu peux convertir mentalement les fractions en nombres décimaux, puis placer les points.</p>
+  <div class="axis-box"><svg class="axis" id="axis4" viewBox="0 0 800 115"></svg></div>
+  <div class="feedback" id="fb4"></div>
+</section>
+
+<div class="statusline">
+  <span>Les réponses décimales peuvent être saisies avec une virgule ou un point.</span>
+  <span class="badge" id="seriesBadge">Série 1</span>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const NS = "http://www.w3.org/2000/svg";
+const X0 = 48, X1 = 754, Y = 58;
+let seriesNumber = 1;
+let corrected = false;
+
+const state = {
+  ex1: null,
+  ex2: null,
+  ex3: null,
+  ex4: null
+};
+
+function svgEl(tag, attrs = {}, text = "") {
+  const el = document.createElementNS(NS, tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== "") el.textContent = text;
+  return el;
+}
+
+function fmt(n, digits = 10) {
+  let s = Number(n.toFixed(digits)).toString();
+  return s.replace(".", ",");
+}
+function parseFr(s) {
+  if (!s) return NaN;
+  return Number(String(s).trim().replace(",", "."));
+}
+function near(a,b,tol=1e-9){ return Math.abs(a-b) <= tol; }
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function choice(arr){ return arr[randInt(0,arr.length-1)]; }
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=randInt(0,i);[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function clearSvg(svg){
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+}
+function valueToX(v,min,max){ return X0 + (v-min)/(max-min)*(X1-X0); }
+
+function drawAxis(svg, cfg, fixedPoints = [], userPoints = {}, correctionPoints = {}) {
+  clearSvg(svg);
+  const {min,max,step,labelEvery=1,displayLabels=[]} = cfg;
+  svg.appendChild(svgEl("line",{x1:X0,y1:Y,x2:X1,y2:Y,class:"axis-line"}));
+  svg.appendChild(svgEl("polygon",{points:`${X1},${Y} ${X1-10},${Y-5} ${X1-10},${Y+5}`,fill:"#111827"}));
+
+  const count = Math.round((max-min)/step);
+  for(let i=0;i<=count;i++){
+    const v = min+i*step;
+    const x = valueToX(v,min,max);
+    const isMajor = (i % labelEvery === 0);
+    svg.appendChild(svgEl("line",{
+      x1:x,y1:Y-(isMajor?10:6),x2:x,y2:Y+(isMajor?10:6),
+      class:isMajor?"tick major":"tick"
+    }));
+  }
+
+  for(const item of displayLabels){
+    const x=valueToX(item.value,min,max);
+    svg.appendChild(svgEl("text",{x,y:Y+31,"text-anchor":"middle",class:"axis-label"},item.text ?? fmt(item.value)));
+  }
+
+  for(const p of fixedPoints){
+    const x=valueToX(p.value,min,max);
+    svg.appendChild(svgEl("circle",{cx:x,cy:Y,r:6,class:"point-dot"}));
+    svg.appendChild(svgEl("text",{x,y:Y-14,"text-anchor":"middle",class:"point-label"},p.name));
+  }
+
+  for(const [name,v] of Object.entries(userPoints || {})){
+    if(v === null || v === undefined) continue;
+    const x=valueToX(v,min,max);
+    const cls = corrected
+      ? (near(v, correctionPoints[name], step/3) ? "target-dot correct" : "target-dot wrong")
+      : "target-dot";
+    svg.appendChild(svgEl("circle",{cx:x,cy:Y,r:7,class:cls}));
+    svg.appendChild(svgEl("text",{x,y:Y-15,"text-anchor":"middle",class:"point-label"},name));
+  }
+
+  if(corrected){
+    for(const [name,v] of Object.entries(correctionPoints || {})){
+      const uv = userPoints[name];
+      if(uv === null || uv === undefined || !near(uv,v,step/3)){
+        const x=valueToX(v,min,max);
+        svg.appendChild(svgEl("circle",{cx:x,cy:Y,r:5,fill:"none",stroke:"#138a4b","stroke-width":"2.5"}));
+        svg.appendChild(svgEl("text",{x,y:Y+46,"text-anchor":"middle",fill:"#138a4b","font-size":"13"},`${name} = ${fmt(v)}`));
+      }
+    }
+  }
+}
+
+function setupClickableAxis(svg, cfg, placementState, target, activeGetter, redraw) {
+  svg.onclick = (ev) => {
+    if(corrected) return;
+    const name = activeGetter();
+    if(!name) return;
+    const rect = svg.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) * 800 / rect.width;
+    const t = Math.max(0,Math.min(1,(px-X0)/(X1-X0)));
+    let raw = cfg.min + t*(cfg.max-cfg.min);
+    let snapped = Math.round((raw-cfg.min)/cfg.step)*cfg.step + cfg.min;
+    snapped = Number(snapped.toFixed(10));
+    placementState[name] = snapped;
+    redraw();
+  };
+}
+
+function genEx1(first=false){
+  if(first){
+    return {
+      cfg:{min:-2,max:0,step:.1,labelEvery:10,displayLabels:[
+        {value:-2,text:"−2"},{value:-1,text:"−1"},{value:0,text:"0"}
+      ]},
+      points:[
+        {name:"A",value:-1.7},{name:"B",value:-1.1},{name:"C",value:-.6},{name:"D",value:-.2}
+      ]
+    };
+  }
+  const base = choice([-4,-3,-2,-1,0,1]);
+  const min=base, max=base+2;
+  const slots=shuffle([...Array(19).keys()].map(i=>i+1)).slice(0,4).sort((a,b)=>a-b);
+  return {
+    cfg:{min,max,step:.1,labelEvery:10,displayLabels:[
+      {value:min,text:fmt(min)},{value:min+1,text:fmt(min+1)},{value:max,text:fmt(max)}
+    ]},
+    points:["A","B","C","D"].map((name,i)=>({name,value:Number((min+slots[i]/10).toFixed(1))}))
+  };
+}
+
+function genEx2(first=false){
+  if(first) return [
+    {name:"E",min:0,max:48,step:3,point:9,labels:[0,24,48]},
+    {name:"F",min:-5,max:3,step:.5,point:-3,labels:[-5,0,3]},
+    {name:"G",min:1,max:4.2,step:.2,point:3.4,labels:[1,2,4]}
+  ];
+  const templates=[
+    () => {
+      const step=choice([2,3,4,5]);
+      const max=step*16, idx=randInt(2,7);
+      return {min:0,max,step,point:idx*step,labels:[0,step*8,max]};
+    },
+    () => {
+      const step=choice([.25,.5]);
+      const min=choice([-6,-5,-4,-3]);
+      const max=Number((min+16*step).toFixed(2));
+      let zeroIndex=Math.round((0-min)/step);
+      zeroIndex=Math.max(3,Math.min(13,zeroIndex));
+      const idx=choice([2,3,4,5,6,7].filter(i=>i!==zeroIndex));
+      return {min,max,step,point:Number((min+idx*step).toFixed(2)),labels:[min,0,max]};
+    },
+    () => {
+      const step=choice([.1,.2,.25]);
+      const min=choice([0,1,2]);
+      const max=Number((min+16*step).toFixed(2));
+      const idx=randInt(6,13);
+      return {min,max,step,point:Number((min+idx*step).toFixed(2)),labels:[min,Number((min+5*step).toFixed(2)),Number((min+15*step).toFixed(2))]};
+    }
+  ];
+  return ["E","F","G"].map((name,i)=>({name,...templates[i]()}));
+}
+
+function genEx3(first=false){
+  if(first){
+    return {
+      cfg:{min:-.8,max:-.6,step:.01,labelEvery:10,displayLabels:[
+        {value:-.8,text:"−0,80"},{value:-.7,text:"−0,70"},{value:-.6,text:"−0,60"}
+      ]},
+      targets:{H:-.73,I:-.66}
+    };
+  }
+  const min = choice([-1.2,-1.0,-.8,-.5,.1,.4,.7]);
+  const max = Number((min+.2).toFixed(2));
+  let a=randInt(2,8), b=randInt(12,18);
+  return {
+    cfg:{min,max,step:.01,labelEvery:10,displayLabels:[
+      {value:min,text:fmt(min,2)},{value:Number((min+.1).toFixed(2)),text:fmt(min+.1,2)},{value:max,text:fmt(max,2)}
+    ]},
+    targets:{H:Number((min+a/100).toFixed(2)),I:Number((min+b/100).toFixed(2))}
+  };
+}
+
+function genEx4(first=false){
+  if(first){
+    return {
+      cfg:{min:1,max:5,step:.1,labelEvery:10,displayLabels:[1,2,3,4,5].map(v=>({value:v,text:String(v)}))},
+      fractions:{J:[18,10],K:[13,5],L:[43,10]},
+      targets:{J:1.8,K:2.6,L:4.3}
+    };
+  }
+  const min=choice([0,1,2,3]);
+  const max=min+4;
+  const tenths=shuffle([...Array(39).keys()].map(i=>i+1)).slice(0,3).sort((a,b)=>a-b);
+  const vals=tenths.map(k=>Number((min+k/10).toFixed(1)));
+  const names=["J","K","L"];
+  const fractions={}, targets={};
+  vals.forEach((v,i)=>{
+    const name=names[i];
+    targets[name]=v;
+    if(i===1 && Math.round(v*10)%2===0){
+      fractions[name]=[Math.round(v*5),5];
+    } else {
+      fractions[name]=[Math.round(v*10),10];
+    }
+  });
+  return {
+    cfg:{min,max,step:.1,labelEvery:10,displayLabels:[0,1,2,3,4].map(k=>({value:min+k,text:String(min+k)}))},
+    fractions,targets
+  };
+}
+
+function renderEx1(){
+  const svg=document.getElementById("axis1");
+  drawAxis(svg,state.ex1.cfg,state.ex1.points);
+  const box=document.getElementById("answers1");
+  box.innerHTML="";
+  state.ex1.points.forEach(p=>{
+    const lab=document.createElement("label");
+    lab.className="answer";
+    lab.innerHTML=`${p.name}(<input type="text" inputmode="decimal" aria-label="Abscisse du point ${p.name}" data-ex1="${p.name}">)`;
+    box.appendChild(lab);
+  });
+}
+
+function renderEx2(){
+  const wrap=document.getElementById("subaxes2");
+  wrap.innerHTML="";
+  state.ex2.forEach((q,idx)=>{
+    const block=document.createElement("div");
+    block.style.marginBottom="8px";
+    const svg=document.createElementNS(NS,"svg");
+    svg.setAttribute("class","axis");
+    svg.setAttribute("viewBox","0 0 800 115");
+    const cfg={
+      min:q.min,max:q.max,step:q.step,labelEvery:99,
+      displayLabels:q.labels.map(v=>({value:v,text:fmt(v,2)}))
+    };
+    // draw manually so only requested labels are "major"
+    drawAxis(svg,cfg,[{name:q.name,value:q.point}]);
+    // make ticks at label values major visually
+    block.appendChild(svg);
+    const row=document.createElement("div");
+    row.className="answers";
+    row.innerHTML=`<label class="answer">${q.name}(<input type="text" inputmode="decimal" aria-label="Abscisse du point ${q.name}" data-ex2="${q.name}">)</label>`;
+    block.appendChild(row);
+    wrap.appendChild(block);
+  });
+}
+
+function buildChooser(containerId,names,activeObj){
+  const c=document.getElementById(containerId);
+  c.innerHTML="";
+  names.forEach((name,i)=>{
+    const b=document.createElement("button");
+    b.type="button"; b.textContent=`Placer ${name}`;
+    if(i===0){b.classList.add("active");activeObj.value=name;}
+    b.onclick=()=>{
+      [...c.querySelectorAll("button")].forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");activeObj.value=name;
+    };
+    c.appendChild(b);
+  });
+}
+const active3={value:"H"},active4={value:"J"};
+
+function renderEx3(){
+  const t=state.ex3.targets;
+  document.getElementById("prompt3").innerHTML=
+    `Placer les points <strong>H(${fmt(t.H,2)})</strong> et <strong>I(${fmt(t.I,2)})</strong> sur la droite graduée.`;
+  buildChooser("chooser3",["H","I"],active3);
+  state.ex3.user={H:null,I:null};
+  const svg=document.getElementById("axis3");
+  const redraw=()=>drawAxis(svg,state.ex3.cfg,[],state.ex3.user,state.ex3.targets);
+  redraw();
+  setupClickableAxis(svg,state.ex3.cfg,state.ex3.user,state.ex3.targets,()=>active3.value,redraw);
+}
+
+function fracHtml([a,b]){return `<span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.05"><span style="display:block;border-bottom:1px solid currentColor;padding:0 3px">${a}</span><span style="display:block;padding:1px 3px 0">${b}</span></span>`;}
+function renderEx4(){
+  const f=state.ex4.fractions;
+  document.getElementById("prompt4").innerHTML=
+    `Placer les points <strong>J(${fracHtml(f.J)})</strong>, <strong>K(${fracHtml(f.K)})</strong> et <strong>L(${fracHtml(f.L)})</strong> sur la droite graduée.`;
+  buildChooser("chooser4",["J","K","L"],active4);
+  state.ex4.user={J:null,K:null,L:null};
+  const svg=document.getElementById("axis4");
+  const redraw=()=>drawAxis(svg,state.ex4.cfg,[],state.ex4.user,state.ex4.targets);
+  redraw();
+  setupClickableAxis(svg,state.ex4.cfg,state.ex4.user,state.ex4.targets,()=>active4.value,redraw);
+}
+
+function freshSeries(first=false){
+  corrected=false;
+  document.body.classList.remove("after-correction");
+  document.getElementById("scorebox").classList.remove("show");
+  ["fb1","fb2","fb3","fb4"].forEach(id=>{
+    const el=document.getElementById(id);el.textContent="";el.className="feedback";
+  });
+  state.ex1=genEx1(first);
+  state.ex2=genEx2(first);
+  state.ex3=genEx3(first);
+  state.ex4=genEx4(first);
+  renderEx1(); renderEx2(); renderEx3(); renderEx4();
+  document.getElementById("seriesBadge").textContent=`Série ${seriesNumber}`;
+}
+
+function resetAnswers(){
+  corrected=false;
+  document.body.classList.remove("after-correction");
+  document.querySelectorAll('input[type="text"]').forEach(i=>{i.value="";i.classList.remove("correct","wrong")});
+  state.ex3.user={H:null,I:null};
+  state.ex4.user={J:null,K:null,L:null};
+  drawAxis(document.getElementById("axis3"),state.ex3.cfg,[],state.ex3.user,state.ex3.targets);
+  drawAxis(document.getElementById("axis4"),state.ex4.cfg,[],state.ex4.user,state.ex4.targets);
+  ["fb1","fb2","fb3","fb4"].forEach(id=>{
+    const el=document.getElementById(id);el.textContent="";el.className="feedback";
+  });
+  document.getElementById("scorebox").classList.remove("show");
+}
+
+function checkTextExercise(selector,answers,ptsPerAnswer,fbId){
+  let score=0,okCount=0,total=0,missing=0;
+  document.querySelectorAll(selector).forEach(inp=>{
+    total++;
+    const name=inp.dataset.ex1 || inp.dataset.ex2;
+    const val=parseFr(inp.value);
+    const ok=Number.isFinite(val) && near(val,answers[name],1e-9);
+    inp.classList.toggle("correct",ok);
+    inp.classList.toggle("wrong",!ok);
+    if(!Number.isFinite(val)) missing++;
+    if(ok){score+=ptsPerAnswer;okCount++;}
+  });
+  const fb=document.getElementById(fbId);
+  if(okCount===total){
+    fb.className="feedback ok"; fb.textContent="Tout est correct.";
+  } else {
+    const corr=Object.entries(answers).map(([k,v])=>`${k} = ${fmt(v,2)}`).join(" ; ");
+    fb.className="feedback bad";
+    fb.innerHTML=`${okCount}/${total} réponse${okCount>1?"s":""} correcte${okCount>1?"s":""}. <span class="correct-answer">Correction : ${corr}.</span>`;
+  }
+  return score;
+}
+
+function checkPlacement(exKey,fbId,pointsValue){
+  const ex=state[exKey];
+  let score=0,ok=0;
+  const names=Object.keys(ex.targets);
+  names.forEach(name=>{
+    const u=ex.user[name],t=ex.targets[name];
+    if(u!==null && near(u,t,ex.cfg.step/3)){score+=pointsValue;ok++;}
+  });
+  const fb=document.getElementById(fbId);
+  if(ok===names.length){
+    fb.className="feedback ok"; fb.textContent="Tous les points sont correctement placés.";
+  } else {
+    const corr=names.map(n=>`${n} = ${fmt(ex.targets[n],2)}`).join(" ; ");
+    fb.className="feedback bad";
+    fb.innerHTML=`${ok}/${names.length} point${ok>1?"s":""} correctement placé${ok>1?"s":""}. <span class="correct-answer">Positions attendues : ${corr}.</span>`;
+  }
+  return score;
+}
+
+function correctAll(){
+  corrected=true;
+  document.body.classList.add("after-correction");
+  const ans1=Object.fromEntries(state.ex1.points.map(p=>[p.name,p.value]));
+  const ans2=Object.fromEntries(state.ex2.map(q=>[q.name,q.point]));
+  let score=0;
+  score += checkTextExercise("[data-ex1]",ans1,1,"fb1");
+  score += checkTextExercise("[data-ex2]",ans2,2,"fb2");
+  score += checkPlacement("ex3","fb3",2);
+  score += checkPlacement("ex4","fb4",2);
+
+  drawAxis(document.getElementById("axis3"),state.ex3.cfg,[],state.ex3.user,state.ex3.targets);
+  drawAxis(document.getElementById("axis4"),state.ex4.cfg,[],state.ex4.user,state.ex4.targets);
+
+  const sb=document.getElementById("scorebox");
+  const pct=Math.round(score/20*100);
+  sb.innerHTML=`Score : <strong>${fmt(score,1)} / 20</strong> <span style="color:var(--muted);font-weight:600">(${pct} %)</span>`;
+  sb.classList.add("show");
+  sb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+document.getElementById("checkBtn").onclick=correctAll;
+document.getElementById("resetBtn").onclick=resetAnswers;
+document.getElementById("newBtn").onclick=()=>{
+  seriesNumber++;
+  freshSeries(false);
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+freshSeries(true);
+</script>
+</body>
+</html>
