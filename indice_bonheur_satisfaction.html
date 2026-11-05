@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indice de bonheur — Satisfaction</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #152238;
+      --muted: #667085;
+      --line: #dfe5ee;
+      --accent: #3157d5;
+      --accent-soft: #e9eeff;
+      --good: #198754;
+      --shadow: 0 12px 35px rgba(22, 34, 56, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0, var(--bg) 240px);
+      color: var(--text);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 18px 56px; }
+    header { margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.04em; }
+    .lead { margin: 0; color: var(--muted); line-height: 1.5; }
+    .score-card {
+      margin: 24px 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: center;
+    }
+    .score-label { color: var(--muted); font-weight: 650; margin-bottom: 4px; }
+    .score { font-size: clamp(2.8rem, 9vw, 5.2rem); font-weight: 800; line-height: .95; letter-spacing: -.06em; }
+    .score small { font-size: .28em; color: var(--muted); letter-spacing: 0; font-weight: 700; }
+    .gauge { width: min(320px, 38vw); min-width: 180px; }
+    .gauge-track { height: 16px; background: #e8edf4; border-radius: 999px; overflow: hidden; }
+    .gauge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e45f5f, #efb643 45%, #2ca36b); border-radius: inherit; transition: width .25s ease; }
+    .gauge-scale { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: .78rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 16px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: #f9fbff; color: #455468; font-size: .82rem; letter-spacing: .03em; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .criterion { font-weight: 750; text-transform: capitalize; }
+    .weight { font-variant-numeric: tabular-nums; }
+    .editbox { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+    input[type="number"] {
+      width: 74px;
+      padding: 8px 9px;
+      border: 1px solid #c8d1df;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      background: #fff;
+    }
+    input[type="number"]:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+    .contribution { font-variant-numeric: tabular-nums; font-weight: 750; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .2s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: white; color: var(--text); border: 1px solid var(--line); }
+    .note { margin-top: 14px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .formula { display: inline-block; padding: 3px 7px; border-radius: 8px; background: var(--accent-soft); color: #2848ad; font-weight: 700; }
+    @media (max-width: 720px) {
+      .score-card { grid-template-columns: 1fr; }
+      .gauge { width: 100%; }
+      .wrap { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Indice de bonheur</h1>
+      <p class="lead">Modifiez uniquement la colonne <strong>Satisfaction</strong>. L’indice global est recalculé instantanément à partir des poids du tableur d’origine.</p>
+    </header>
+
+    <section class="score-card" aria-live="polite">
+      <div>
+        <div class="score-label">Indice de bonheur</div>
+        <div class="score"><span id="score">7,12</span><small> / 10</small></div>
+      </div>
+      <div class="gauge" aria-hidden="true">
+        <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+        <div class="gauge-scale"><span>0</span><span>5</span><span>10</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Critère</th>
+              <th>Poids</th>
+              <th>Satisfaction (0–10)</th>
+              <th>Contribution</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="downloadCsv">Télécharger les valeurs modifiées (.csv)</button>
+      <button class="secondary" id="resetBtn">Réinitialiser</button>
+    </div>
+
+    <p class="note">Calcul : <span class="formula">indice = somme(poids × satisfaction)</span>. Les poids sont ceux du tableur fourni et totalisent 100&nbsp;%.</p>
+  </main>
+
+  <script>
+    const initialData = [
+      { critere: "famille",     poids: 0.35, satisfaction: 6 },
+      { critere: "amitié",      poids: 0.12, satisfaction: 8 },
+      { critere: "argent",      poids: 0.13, satisfaction: 8 },
+      { critere: "temps libre", poids: 0.11, satisfaction: 9 },
+      { critere: "notes",       poids: 0.03, satisfaction: 9 },
+      { critere: "repas",       poids: 0.06, satisfaction: 6 },
+      { critere: "sommeil",     poids: 0.20, satisfaction: 7 }
+    ];
+
+    let data = structuredClone(initialData);
+    const rowsEl = document.getElementById("rows");
+    const scoreEl = document.getElementById("score");
+    const gaugeFill = document.getElementById("gaugeFill");
+
+    const fmt = (n, digits = 2) => n.toLocaleString("fr-FR", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function renderRows() {
+      rowsEl.innerHTML = "";
+      data.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="criterion">${item.critere}</td>
+          <td class="weight">${fmt(item.poids * 100, 0)}&nbsp;%</td>
+          <td>
+            <div class="editbox">
+              <input class="sat-range" data-index="${index}" type="range" min="0" max="10" step="0.1" value="${item.satisfaction}" aria-label="Satisfaction pour ${item.critere}">
+              <input class="sat-number" data-index="${index}" type="number" min="0" max="10" step="0.1" value="${item.satisfaction}" aria-label="Satisfaction numérique pour ${item.critere}">
+            </div>
+          </td>
+          <td class="contribution" id="contrib-${index}"></td>
+        `;
+        rowsEl.appendChild(tr);
+      });
+
+      document.querySelectorAll(".sat-range, .sat-number").forEach(input => {
+        input.addEventListener("input", e => {
+          const index = Number(e.target.dataset.index);
+          const value = clamp(Number(e.target.value || 0), 0, 10);
+          data[index].satisfaction = value;
+
+          const tr = e.target.closest("tr");
+          const range = tr.querySelector(".sat-range");
+          const number = tr.querySelector(".sat-number");
+          if (e.target !== range) range.value = value;
+          if (e.target !== number) number.value = value;
+          updateScore();
+        });
+      });
+
+      updateScore();
+    }
+
+    function updateScore() {
+      let total = 0;
+      data.forEach((item, index) => {
+        const contribution = item.poids * item.satisfaction;
+        total += contribution;
+        document.getElementById(`contrib-${index}`).textContent = fmt(contribution, 2);
+      });
+      scoreEl.textContent = fmt(total, 2);
+      gaugeFill.style.width = `${clamp(total * 10, 0, 100)}%`;
+      document.title = `Indice de bonheur : ${fmt(total, 2)}/10`;
+    }
+
+    function downloadCsv() {
+      const lines = [
+        ["Critère", "POIDS en %", "satisfaction", "contribution"],
+        ...data.map(item => [
+          item.critere,
+          String(item.poids).replace(".", ","),
+          String(item.satisfaction).replace(".", ","),
+          String(item.poids * item.satisfaction).replace(".", ",")
+        ]),
+        ["indice bonheur", "", "", String(data.reduce((s, x) => s + x.poids * x.satisfaction, 0)).replace(".", ",")]
+      ];
+
+      const csv = lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "indice_bonheur_modifie.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("downloadCsv").addEventListener("click", downloadCsv);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      data = structuredClone(initialData);
+      renderRows();
+    });
+
+    renderRows();
+  </script>
+</body>
+</html>
