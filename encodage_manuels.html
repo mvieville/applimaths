@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Enquête sur les manuels scolaires — Saisie et bilan</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17283b; background: #f3f6f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1120px; padding: 22px 20px 62px; margin: auto; }
+    .heading { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:21px; }
+    .eyebrow { color: #096c74; font-size: .76rem; font-weight: 800; text-transform:uppercase; letter-spacing: .12em; }
+    h1 { margin: 5px 0 8px; letter-spacing:-.035em; line-height:1.13; font-size:clamp(1.75rem,3vw,2.4rem); }
+    .intro { margin: 0; color:#556576; max-width: 780px; line-height:1.5; }
+    .headline-count { background:#e5f2f0; border:1px solid #bbdcd7; border-radius:15px; padding:14px 22px; min-width:150px; text-align:center; }
+    .headline-count strong { display:block; font-size:1.9rem; line-height:1.1; color:#075c64; font-variant-numeric:tabular-nums; }
+    .headline-count span { color:#345c60; font-size:.85rem; }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; border-bottom:1px solid #d8e0e7; margin-bottom:19px; }
+    .tab { border:0; border-bottom:3px solid transparent; background:transparent; font-weight:700; color:#546474; padding:12px 16px; border-radius:9px 9px 0 0; }
+    .tab[aria-selected="true"] { color:#075c64; border-bottom-color:#0a7881; background:#e8f2f2; }
+    .tab:hover { background:#eaf1f4; }
+    [hidden] { display:none !important; }
+    .alert { background:#fff5dd; color:#785013; border:1px solid #f1d89d; padding:12px 15px; border-radius:10px; margin-bottom:15px; }
+    .notice { border:1px solid #b7dacf; background:#e9f5ef; padding:12px 15px; border-radius:10px; color:#155a42; margin-bottom:15px; }
+    .notice.error { color:#832a27; background:#fcebea; border-color:#edc1bd; }
+    .section-line { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:25px 0 13px; }
+    .section-line h2 { margin:0; font-size:1.25rem; letter-spacing:-.02em; }
+    .muted { color:#647484; font-size:.9rem; }
+    .stack { display:grid; gap:13px; }
+    fieldset.question { min-inline-size:0; background:#fff; border:1px solid #dce4eb; border-radius:14px; margin:0; padding:16px 17px 18px; box-shadow:0 2px 5px rgba(23,40,59,.025); }
+    fieldset.question legend { float:left; width:100%; padding:0; margin-bottom:9px; font-weight:750; font-size:1rem; line-height:1.45; }
+    fieldset.question legend .qn { display:inline-grid; place-items:center; width:26px; height:26px; background:#deefef; color:#09636c; border-radius:7px; font-size:.9rem; margin-right:6px; }
+    fieldset.question .hint { clear:both; margin:0 0 13px; font-size:.83rem; color:#657484; }
+    .choices { display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .choice { border:1px solid #dce3ea; background:#fafcfd; border-radius:9px; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; min-height:42px; line-height:1.32; cursor:pointer; font-size:.91rem; overflow-wrap:anywhere; }
+    .choice:hover { border-color:#84b9bd; background:#f2f8f8; }
+    .choice:has(input:checked) { background:#e5f3f1; border-color:#15818a; color:#074c55; }
+    .choice input { flex:0 0 auto; width:17px; height:17px; margin:1px 0 0; accent-color:#0b747b; }
+    .choice:focus-within { outline:2px solid #458fbb; outline-offset:2px; }
+    .other-area { margin-top:10px; }
+    .other-area label { display:block; font-size:.84rem; color:#4b5968; font-weight:700; margin-bottom:5px; }
+    input[type=text], textarea, select { display:block; width:100%; border:1px solid #bdccd8; color:#1b2a38; background:#fff; border-radius:9px; padding:10px 12px; font-size:1rem; }
+    input[type=text]:focus, textarea:focus, select:focus { outline:2px solid #398ba3; outline-offset:1px; }
+    textarea { resize:vertical; min-height:96px; line-height:1.5; }
+    .validation { color:#b22b2b; font-weight:650; font-size:.85rem; margin-top:8px; }
+    .action-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#fff; padding:15px; margin-top:17px; border:1px solid #d3e1e7; border-radius:12px; }
+    .btns { display:flex; flex-wrap:wrap; gap:9px; }
+    .btn { border:1px solid #ccd8df; background:#fff; padding:10px 14px; border-radius:9px; font-weight:750; color:#243749; min-height:42px; }
+    .btn:hover { background:#eef4f6; }
+    .btn.primary { border-color:#0a6570; background:#0a6973; color:#fff; }
+    .btn.primary:hover { background:#08535b; }
+    .btn.danger { color:#a62727; border-color:#e3b6b6; }
+    .btn.danger:hover { background:#fff0ef; }
+    .btn:disabled { opacity:.46; cursor:not-allowed; }
+    .card { border:1px solid #dce4eb; background:#fff; border-radius:14px; padding:17px 18px; margin-bottom:14px; }
+    .card h2, .card h3 { margin:0 0 8px; letter-spacing:-.015em; }
+    .card p { margin:5px 0 0; line-height:1.5; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0 22px; }
+    .metric { border:1px solid #dce5ed; border-radius:13px; background:#fff; padding:14px; }
+    .metric b { display:block; font-size:1.8rem; color:#086e79; font-variant-numeric:tabular-nums; }
+    .metric span { color:#5a6a7a; font-size:.87rem; }
+    .report-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .report-grid .card { margin:0; min-width:0; }
+    .report-card h3 { font-size:1rem; line-height:1.4; }
+    .report-meta { font-size:.83rem; color:#68798a; margin:5px 0 14px !important; }
+    .result-row { margin:10px 0; }
+    .result-top { display:flex; justify-content:space-between; gap:15px; font-size:.85rem; line-height:1.38; }
+    .result-top span:first-child { overflow-wrap:anywhere; }
+    .result-top span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:750; color:#255c66; }
+    .bar { background:#ebf0f3; height:8px; margin-top:5px; border-radius:999px; overflow:hidden; }
+    .bar > div { height:100%; background:#23858d; border-radius:999px; }
+    .remarks { padding-left:21px; margin:8px 0; overflow-wrap:anywhere; }
+    .remarks li { margin:8px 0; line-height:1.45; }
+    .export-actions { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
+    .steps { margin:12px 0 0; padding-left:21px; line-height:1.55; }
+    .steps li { margin-bottom:7px; }
+    .data-controls { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:9px; margin-top:12px; align-items:end; }
+    .data-controls label { font-size:.88rem; font-weight:700; }
+    .data-controls select { margin-top:5px; }
+    .data-controls .btn { margin-bottom:0; }
+    .footnote { color:#647484; font-size:.85rem; line-height:1.5; margin-top:12px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:700px) { .wrap { padding:16px 12px 46px; } .choices,.report-grid { grid-template-columns:1fr; } .summary-grid { grid-template-columns:1fr 1fr; } .data-controls { grid-template-columns:1fr 1fr; } .data-controls > div { grid-column:1/-1; } fieldset.question { padding:13px; } .heading { align-items:stretch; } .headline-count { text-align:left; } }
+    @media (max-width:410px) { .summary-grid { grid-template-columns:1fr; } .tab { flex:1 1 auto; padding:11px 9px; font-size:.88rem; } .btns,.btns .btn { width:100%; } }
+    @media print { :root { background:#fff; } .wrap { max-width:100%; padding:0; } .heading,.tabs,#storageAlert,.export-actions,.footnote,#panel-entry,#panel-data,.noprint { display:none !important; } #panel-report { display:block !important; } .report-grid { grid-template-columns:1fr 1fr; } .report-card { break-inside:avoid; } .card { box-shadow:none; } .bar { print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="heading">
+    <div><div class="eyebrow">Enquête élèves · Lycée</div><h1>Manuels scolaires : saisie et bilan</h1>
+      <p class="intro">Recopiez les cases cochées sur chaque fiche papier, puis enregistrez-la. Toutes les statistiques sont calculées automatiquement, sans envoyer les réponses sur Internet.</p>
+    </div>
+    <div class="headline-count"><strong id="totalCount">0</strong><span>fiche(s) enregistrée(s)</span></div>
+  </header>
+  <div id="storageAlert" class="alert" hidden><strong>Attention :</strong> ce navigateur ne permet pas de conserver automatiquement les saisies. Exportez un fichier de sauvegarde JSON avant de fermer cette page.</div>
+  <nav class="tabs" aria-label="Rubriques de l’application">
+    <button type="button" class="tab" role="tab" aria-controls="panel-entry" aria-selected="true" data-tab="entry">1 · Saisie</button>
+    <button type="button" class="tab" role="tab" aria-controls="panel-report" aria-selected="false" data-tab="report">2 · Bilan</button>
+    <button type="button" class="tab" role="tab" aria-controls="panel-data" aria-selected="false" data-tab="data">3 · Sauvegardes et exports</button>
+  </nav>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+  <section id="panel-entry" role="tabpanel" aria-label="Saisie d’une fiche">
+    <div class="card" style="background:#eaf3f4; border-color:#c7dee0"><strong id="editingLabel">Saisie d’une nouvelle fiche</strong><p class="muted">Laissez une question vide si l’élève ne l’a pas renseignée sur le papier. Pour les questions à réponses multiples, cochez toutes les cases indiquées.</p></div>
+    <form id="entryForm" novalidate>
+      <div class="section-line"><h2>Recto · Questions 1 à 5</h2><span class="muted">D’après la fiche papier</span></div>
+      <div id="questionsFront" class="stack"></div>
+      <div class="section-line"><h2>Verso · Questions 6 à 10</h2><span class="muted">D’après la fiche papier</span></div>
+      <div id="questionsBack" class="stack"></div>
+      <div class="action-bar">
+        <div><strong id="entryProgress">0 question renseignée sur 10</strong><div class="muted" style="margin-top:4px">Une fiche = un élève, sans nom ni information personnelle.</div></div>
+        <div class="btns"><button class="btn" type="button" id="clearForm">Effacer les cases</button><button class="btn primary" type="submit" id="saveBtn">Enregistrer cette fiche</button></div>
+      </div>
+    </form>
+  </section>
+  <section id="panel-report" role="tabpanel" aria-label="Bilan statistique" hidden>
+    <div class="section-line"><h2>Résultats de l’enquête</h2><div class="btns noprint"><button class="btn" type="button" id="printReport">Imprimer le bilan</button><button class="btn primary" type="button" id="csvSummary">Exporter le bilan en CSV</button></div></div>
+    <p class="muted">Pourcentages calculés sur les fiches ayant répondu à la question concernée. Dans les questions à choix multiples, la somme des pourcentages peut dépasser 100 %.</p>
+    <div id="metrics" class="summary-grid"></div>
+    <div id="summaryCards" class="report-grid"></div>
+    <div class="card" style="margin-top:14px"><h3>Réponses libres à la question 10</h3><div id="freeAnswers"></div></div>
+    <div class="card"><h3>Précisions saisies dans « Autre »</h3><div id="otherAnswers"></div></div>
+  </section>
+  <section id="panel-data" role="tabpanel" aria-label="Gestion des données" hidden>
+    <div class="card"><h2>Conserver et récupérer vos résultats</h2><p>Les réponses sont normalement <strong>enregistrées localement dans ce navigateur</strong>, sur cet ordinateur. Elles ne sont ni envoyées à un serveur, ni synchronisées automatiquement. Pour éviter toute perte, téléchargez régulièrement une sauvegarde JSON.</p>
+      <div class="export-actions"><button class="btn primary" type="button" id="exportJson">Télécharger une sauvegarde JSON</button><button class="btn" type="button" id="exportCsv">Exporter toutes les réponses en CSV</button></div>
+      <label for="importFile"><strong>Restaurer une sauvegarde JSON :</strong></label>
+      <input type="file" id="importFile" accept=".json,application/json" style="margin-top:8px; max-width:430px">
+      <p class="footnote">L’import remplace les réponses présentes dans ce navigateur, après confirmation. Le CSV s’ouvre dans Excel ou LibreOffice Calc ; le JSON permet de reprendre la saisie plus tard, même sur un autre ordinateur.</p>
+    </div>
+    <div class="card"><h2>Corriger une fiche déjà saisie</h2><p>Sélectionnez son numéro pour la modifier ou la supprimer. Les fiches sont numérotées dans l’ordre d’enregistrement.</p>
+      <div class="data-controls"><div><label for="recordSelect">Fiche enregistrée</label><select id="recordSelect"><option value="">Aucune fiche</option></select></div>
+        <button class="btn" type="button" id="editRecord">Modifier</button><button class="btn danger" type="button" id="deleteRecord">Supprimer</button></div>
+    </div>
+    <div class="card"><h2>Repartir de zéro</h2><p>À utiliser uniquement pour une nouvelle enquête : cette action efface toutes les fiches du navigateur.</p><div style="margin-top:14px"><button class="btn danger" id="deleteAll" type="button">Effacer toutes les fiches</button></div></div>
+    <div class="card"><h2>Mode d’emploi</h2><ol class="steps"><li>Dans l’onglet <strong>Saisie</strong>, cochez les réponses visibles sur le recto et le verso d’une fiche.</li><li>Cliquez sur <strong>Enregistrer cette fiche</strong> : les cases sont effacées pour pouvoir passer directement à l’élève suivant.</li><li>Ouvrez <strong>Bilan</strong> à tout moment pour voir les effectifs, les pourcentages et les remarques.</li><li>Terminez par <strong>Exporter toutes les réponses en CSV</strong> et <strong>Télécharger une sauvegarde JSON</strong>.</li></ol></div>
+  </section>
+</div>
+<script>
+(() => {
+  'use strict';
+  const questions = [
+    { id:'q1', text:"Vous arrive-t-il de feuilleter spontanément vos manuels, sans qu'un professeur vous le demande ?", type:'single', options:['Souvent','Parfois','Rarement','Jamais'] },
+    { id:'q2', text:'Si vous ouvrez spontanément un manuel, pour quelles raisons ?', type:'multi', exclusive:'Je n’ouvre jamais spontanément mes manuels', options:['Par curiosité, pour découvrir des chapitres','Pour voir ce que nous allons étudier prochainement','Pour mieux comprendre un cours','Pour chercher des exercices supplémentaires','Pour retrouver une définition, une méthode ou une formule','Pour regarder les illustrations, les documents ou les exemples','Je n’ouvre jamais spontanément mes manuels','Autre'] },
+    { id:'q3', text:"Lorsque vous n'avez pas compris une notion en cours, quelles ressources utilisez-vous ?", type:'multi', exclusive:"Je ne cherche généralement pas d’explications supplémentaires", options:['Mon cahier ou les documents distribués en cours','Mon manuel scolaire papier','Un manuel scolaire numérique','Des vidéos explicatives (YouTube, etc.)','Des sites éducatifs ou de révision','Une intelligence artificielle (ChatGPT, Gemini, etc.)','Une recherche sur Internet',"L’aide d’un camarade","L’aide d’un parent ou d’un proche",'Je demande à mon professeur',"Je ne cherche généralement pas d’explications supplémentaires",'Autre'] },
+    { id:'q4', text:"Vous arrive-t-il de travailler à l'avance sur des chapitres qui n'ont pas encore été étudiés en classe ?", type:'single', options:['Très souvent','Souvent','Parfois','Rarement','Jamais'] },
+    { id:'q5', text:"Lorsque vous souhaitez découvrir une notion qui n'a pas encore été étudiée en classe, comment procédez-vous ?", type:'multi', exclusive:'Je ne cherche pas à prendre de l’avance', options:['Je consulte les chapitres suivants de mon manuel','Je cherche une vidéo explicative','Je consulte un site éducatif','Je pose des questions à une intelligence artificielle','Je cherche des exercices ou des annales','Je consulte d’autres livres ou ressources','Je ne cherche pas à prendre de l’avance','Autre'] },
+    { id:'q6', text:'Pour préparer une évaluation, quels supports utilisez-vous principalement ?', type:'multi', max:3, options:['Mon cahier ou mes notes de cours','Les fiches et documents distribués par les professeurs','Les exercices de mon manuel','Les résumés et fiches de révision de mon manuel','Les sites de révision','Les vidéos explicatives','Une intelligence artificielle','Mes propres fiches','Des exercices ou sujets d’annales','Autre'] },
+    { id:'q7', text:"Si les manuels papier n'étaient plus fournis par le lycée, cela poserait-il des difficultés pour votre travail ?", type:'single', options:['Oui, beaucoup','Oui, quelques difficultés','Non, peu de difficultés','Non, aucune difficulté','Je ne sais pas'] },
+    { id:'q8', text:'Lesquelles ?', type:'multi', exclusive:"Je n’aurais pas de difficulté particulière", options:["Je n’aurais pas toujours accès à un ordinateur ou une tablette","Je n’ai pas toujours une connexion Internet suffisante",'Je travaille moins facilement sur écran','J’aurais du mal à trouver des ressources adaptées','Il me manquerait des exercices ou des explications','Je passerais encore plus de temps devant les écrans','Il me serait plus difficile de travailler de manière autonome',"Je n’aurais pas de difficulté particulière",'Autre'] },
+    { id:'q9', text:'Quelle solution vous semblerait préférable pour les prochaines années ?', type:'single', options:['Conserver les manuels papier dans toutes les matières','Conserver des manuels papier seulement dans certaines matières','Utiliser principalement des manuels numériques','Ne plus fournir de manuels, mais travailler avec les cours et les ressources proposés par les enseignants','Proposer le choix entre manuel papier et manuel numérique','Sans avis'] },
+    { id:'q10', text:'Avez-vous des remarques ou suggestions concernant les manuels scolaires et les ressources que vous utilisez pour apprendre ?', type:'text' }
+  ];
+  const STORAGE_KEY = 'manuels_questionnaire_v1';
+  const root = document;
+  const byId = id => root.getElementById(id);
+  let records = [];
+  let nextId = 1;
+  let editingId = null;
+  let storageAvailable = true;
+  const form = byId('entryForm');
+  const messages = byId('message');
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function notify(message, error=false) {
+    messages.hidden = false;
+    messages.className = error ? 'notice error' : 'notice';
+    messages.textContent = message;
+  }
+  function clearNotice() { messages.hidden = true; messages.textContent=''; }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version:1, nextId, records })); storageAvailable=true; }
+    catch (e) { storageAvailable=false; byId('storageAlert').hidden=false; }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && Array.isArray(obj.records)) {
+          records = sanitizeRecords(obj.records);
+          nextId = Math.max(1, ...records.map(r => r.id+1), Number.isSafeInteger(obj.nextId) ? obj.nextId : 1);
+        }
+      }
+      localStorage.setItem(STORAGE_KEY+'_test','ok'); localStorage.removeItem(STORAGE_KEY+'_test');
+    } catch(e) { storageAvailable=false; byId('storageAlert').hidden=false; }
+  }
+  function sanitizeRecords(raw) {
+    if (!Array.isArray(raw) || raw.length > 10000) throw Error('Sauvegarde trop volumineuse ou invalide.');
+    const ids = new Set();
+    return raw.map((r, index) => {
+      if (!r || typeof r !== 'object' || !r.answers || typeof r.answers !== 'object') throw Error('Format de fiche invalide.');
+      const id = Number.isSafeInteger(r.id) && r.id > 0 ? r.id : index+1;
+      if (ids.has(id)) throw Error('Numéros de fiches en double.');
+      ids.add(id);
+      const answers = {}, others = {};
+      for (const q of questions) {
+        if (q.type === 'text') {
+          answers[q.id] = typeof r.answers[q.id] === 'string' ? r.answers[q.id].slice(0,10000) : '';
+        } else {
+          const selected = Array.isArray(r.answers[q.id]) ? r.answers[q.id] : [];
+          const distinct = [...new Set(selected.filter(s => q.options.includes(s)))];
+          answers[q.id] = q.type === 'single' ? distinct.slice(0,1) : distinct.slice(0,q.max || 50);
+          if (q.exclusive && distinct.includes(q.exclusive) && distinct.length > 1) throw Error('Une fiche contient des réponses contradictoires.');
+          if (q.options.includes('Autre')) {
+            others[q.id] = r.others && typeof r.others[q.id] === 'string' ? r.others[q.id].slice(0,2000) : '';
+          }
+        }
+      }
+      return { id, savedAt:typeof r.savedAt==='string'?r.savedAt:'', answers, others };
+    });
+  }
+  function makeForm() {
+    for (const [i,q] of questions.entries()) {
+      const fieldset = document.createElement('fieldset'); fieldset.className='question'; fieldset.dataset.question=q.id;
+      const legend = document.createElement('legend');
+      legend.innerHTML = '<span class="qn">'+(i+1)+'</span> '+escapeHtml(q.text);
+      fieldset.appendChild(legend);
+      const hint = document.createElement('p'); hint.className='hint';
+      hint.textContent = q.type==='single' ? 'Une seule réponse.' : q.type==='text' ? 'Réponse libre (facultative).' : q.max ? `${q.max} réponses maximum.` : 'Plusieurs réponses possibles.';
+      fieldset.appendChild(hint);
+      if (q.type === 'text') {
+        const ta = document.createElement('textarea'); ta.id='input_'+q.id; ta.name=q.id; ta.setAttribute('aria-label','Réponse libre à la question 10'); ta.maxLength=10000;
+        fieldset.appendChild(ta);
+      } else {
+        const choices = document.createElement('div'); choices.className='choices';
+        q.options.forEach((opt, pos) => {
+          const label = document.createElement('label'); label.className='choice';
+          const input = document.createElement('input'); input.type=q.type==='single'?'radio':'checkbox'; input.name=q.id; input.value=opt; input.id=`${q.id}_${pos}`;
+          label.appendChild(input); const t=document.createElement('span'); t.textContent=opt; label.appendChild(t); choices.appendChild(label);
+        });
+        fieldset.appendChild(choices);
+        if (q.options.includes('Autre')) {
+          const other = document.createElement('div'); other.className='other-area'; other.hidden=true;
+          const lbl=document.createElement('label'); lbl.htmlFor='other_'+q.id; lbl.textContent='Précision éventuelle pour « Autre »';
+          const input=document.createElement('input'); input.type='text'; input.name='other_'+q.id; input.id='other_'+q.id; input.maxLength=2000; input.placeholder='Recopier les mots écrits sur le papier…';
+          other.append(lbl,input); fieldset.appendChild(other);
+        }
+      }
+      const valid=document.createElement('div'); valid.className='validation'; valid.setAttribute('aria-live','polite'); fieldset.appendChild(valid);
+      byId(i < 5 ? 'questionsFront':'questionsBack').appendChild(fieldset);
+    }
+    form.addEventListener('change', e => {
+      if (e.target.matches('input[type=checkbox]')) {
+        const q = questions.find(x => x.id === e.target.name);
+        if (q && q.type==='multi') {
+          const container=e.target.closest('fieldset');
+          const checked=[...container.querySelectorAll('input[type=checkbox]:checked')];
+          if (q.max && checked.length>q.max) {
+            e.target.checked=false;
+            container.querySelector('.validation').textContent=`Maximum ${q.max} cases pour cette question.`;
+          } else {
+            container.querySelector('.validation').textContent='';
+            if (q.exclusive && e.target.checked) {
+              for(const input of checked) {
+                if (e.target.value===q.exclusive && input !== e.target) input.checked=false;
+                if (e.target.value!==q.exclusive && input.value===q.exclusive) input.checked=false;
+              }
+            }
+          }
+          toggleOther(q);
+        }
+      }
+      updateProgress();
+    });
+    form.addEventListener('input', updateProgress);
+    form.addEventListener('submit', e => { e.preventDefault(); saveRecord(); });
+  }
+  function toggleOther(q) {
+    const area=byId('other_'+q.id)?.parentElement;
+    if (!area) return;
+    const other=[...form.elements[q.id]].find(x=>x.value==='Autre');
+    area.hidden=!other.checked;
+    if (area.hidden) byId('other_'+q.id).value='';
+  }
+  function collect() {
+    const answers={}, others={};
+    for(const q of questions) {
+      if(q.type==='text') { answers[q.id]=byId('input_'+q.id).value.trim(); continue; }
+      const inputs=[...form.querySelectorAll(`[name="${q.id}"]`)];
+      answers[q.id]=inputs.filter(x=>x.checked).map(x=>x.value);
+      if(q.options.includes('Autre')) others[q.id]=answers[q.id].includes('Autre') ? byId('other_'+q.id).value.trim() : '';
+    }
+    return {answers,others};
+  }
+  function updateProgress() {
+    const {answers}=collect();
+    const count=questions.filter(q=>q.type==='text' ? !!answers[q.id] : answers[q.id].length>0).length;
+    byId('entryProgress').textContent=`${count} question${count>1?'s':''} renseignée${count>1?'s':''} sur 10`;
+  }
+  function resetForm() {
+    form.reset(); editingId=null;
+    byId('editingLabel').textContent='Saisie d’une nouvelle fiche';
+    byId('saveBtn').textContent='Enregistrer cette fiche';
+    for (const q of questions) if(q.options && q.options.includes('Autre')) toggleOther(q);
+    for (const v of form.querySelectorAll('.validation')) v.textContent='';
+    updateProgress();
+  }
+  function fillForm(record) {
+    resetForm(); editingId=record.id;
+    for(const q of questions) {
+      if(q.type==='text') { byId('input_'+q.id).value=record.answers[q.id] || ''; continue; }
+      for(const inp of form.querySelectorAll(`[name="${q.id}"]`)) inp.checked=(record.answers[q.id]||[]).includes(inp.value);
+      if(q.options.includes('Autre')) { toggleOther(q); byId('other_'+q.id).value=record.others?.[q.id]||''; }
+    }
+    byId('editingLabel').textContent=`Modification de la fiche n° ${record.id}`;
+    byId('saveBtn').textContent='Enregistrer les modifications';
+    updateProgress(); showTab('entry'); window.scrollTo({top:0,behavior:'instant'});
+    notify(`Vous modifiez la fiche n° ${record.id}.`);
+  }
+  function saveRecord() {
+    const data=collect();
+    const hasData=questions.some(q=>q.type==='text' ? data.answers[q.id] : data.answers[q.id].length);
+    if(!hasData) { notify('Cochez au moins une réponse avant d’enregistrer une fiche.',true); return; }
+    if(editingId!==null) {
+      const index=records.findIndex(r=>r.id===editingId);
+      if(index<0) { notify('Cette fiche n’existe plus.',true); resetForm(); return; }
+      records[index]={...records[index], ...data};
+      const id=editingId; persist(); resetForm(); updateAll();
+      notify(`Fiche n° ${id} modifiée et enregistrée.`);
+    } else {
+      const id=nextId++;
+      records.push({id, savedAt:new Date().toISOString(), ...data});
+      persist(); resetForm(); updateAll();
+      notify(`Fiche n° ${id} enregistrée. Vous pouvez saisir la suivante.`);
+    }
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function showTab(tab) {
+    for(const t of document.querySelectorAll('[data-tab]')) t.setAttribute('aria-selected',String(t.dataset.tab===tab));
+    for(const t of ['entry','report','data']) byId('panel-'+t).hidden=t!==tab;
+    if(tab==='report') renderReport();
+    if(tab==='data') renderSelect();
+  }
+  function updateAll() {
+    byId('totalCount').textContent=records.length.toLocaleString('fr-FR');
+    renderSelect();
+    if(!byId('panel-report').hidden) renderReport();
+  }
+  function renderSelect() {
+    const sel=byId('recordSelect'); const value=sel.value;
+    sel.replaceChildren();
+    if(!records.length) { const op=document.createElement('option'); op.value=''; op.textContent='Aucune fiche'; sel.appendChild(op); }
+    else {
+      for(const r of records.slice().reverse()) {
+        const op=document.createElement('option'); op.value=String(r.id); op.textContent=`Fiche n° ${r.id}`; sel.appendChild(op);
+      }
+      if(records.some(r=>String(r.id)===value)) sel.value=value;
+    }
+    byId('editRecord').disabled=!records.length;
+    byId('deleteRecord').disabled=!records.length;
+  }
+  function addMetric(parent, number, label) {
+    const m=document.createElement('div'); m.className='metric';
+    const n=document.createElement('b'); n.textContent=number;
+    const t=document.createElement('span'); t.textContent=label; m.append(n,t); parent.appendChild(m);
+  }
+  function renderReport() {
+    const metrics=byId('metrics'); metrics.replaceChildren();
+    addMetric(metrics,String(records.length),'fiches enregistrées');
+    addMetric(metrics,String(records.filter(r=>r.answers.q9?.length).length),'avis exprimés sur l’avenir des manuels (Q9)');
+    addMetric(metrics,String(records.filter(r=>r.answers.q10?.trim()).length),'remarques écrites (Q10)');
+    const cards=byId('summaryCards'); cards.replaceChildren();
+    for(const [i,q] of questions.entries()) {
+      if(q.type==='text') continue;
+      const respondents=records.filter(r=>r.answers[q.id]?.length).length;
+      const missing=records.length-respondents;
+      const counts=q.options.map(opt=>records.filter(r=>r.answers[q.id]?.includes(opt)).length);
+      const card=document.createElement('section'); card.className='card report-card';
+      const h=document.createElement('h3'); h.textContent=`${i+1}. ${q.text}`; card.appendChild(h);
+      const meta=document.createElement('p'); meta.className='report-meta';
+      meta.textContent=`${respondents} réponse${respondents>1?'s':''} · ${missing} sans réponse${q.type==='multi'?' · choix multiples':''}`;
+      card.appendChild(meta);
+      q.options.forEach((opt,j)=> {
+        const count=counts[j], percent=respondents? 100*count/respondents:0;
+        const row=document.createElement('div'); row.className='result-row';
+        const top=document.createElement('div'); top.className='result-top';
+        const label=document.createElement('span'); label.textContent=opt;
+        const pct=document.createElement('span'); pct.textContent=`${count} · ${formatPercent(percent)} %`;
+        top.append(label,pct);
+        const bar=document.createElement('div'); bar.className='bar'; bar.setAttribute('aria-hidden','true');
+        const fill=document.createElement('div'); fill.style.width=`${percent}%`;
+        bar.appendChild(fill); row.append(top,bar); card.appendChild(row);
+      });
+      cards.appendChild(card);
+    }
+    const free=byId('freeAnswers'); free.replaceChildren();
+    const remarks=records.filter(r=>r.answers.q10?.trim()).map(r=>({id:r.id, text:r.answers.q10.trim()}));
+    renderTextEntries(free,remarks,'Aucune réponse libre saisie.');
+    const others=byId('otherAnswers'); others.replaceChildren();
+    const otherEntries=[];
+    for(const r of records) for(const q of questions) {
+      if(q.options?.includes('Autre') && r.answers[q.id]?.includes('Autre') && r.others[q.id]?.trim()) otherEntries.push({ id:r.id, text:`Question ${questions.indexOf(q)+1} — ${r.others[q.id].trim()}` });
+    }
+    renderTextEntries(others,otherEntries,'Aucune précision « Autre » saisie.');
+  }
+  function renderTextEntries(container, entries, emptyText) {
+    if(!entries.length) {const p=document.createElement('p'); p.className='muted'; p.textContent=emptyText; container.appendChild(p); return;}
+    const list=document.createElement('ol'); list.className='remarks';
+    for(const item of entries) {const li=document.createElement('li'); const strong=document.createElement('strong'); strong.textContent=`Fiche n° ${item.id} — `; li.append(strong,document.createTextNode(item.text)); list.appendChild(li);}
+    container.appendChild(list);
+  }
+  const formatPercent=n=> (Math.round(n*10)/10).toLocaleString('fr-FR',{maximumFractionDigits:1});
+  function csvField(value) { return '"'+String(value ?? '').replace(/"/g,'""')+'"'; }
+  function csv(lines) { return '\ufeff'+lines.map(row=>row.map(csvField).join(';')).join('\r\n')+'\r\n'; }
+  function download(name,content,type) {
+    const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
+    const link=document.createElement('a'); link.href=url; link.download=name; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function stamp() { return new Date().toISOString().slice(0,10); }
+  function exportSummary() {
+    const rows=[['Question','Intitulé','Réponse','Fiches ayant répondu','Effectif','Pourcentage (%)','Sans réponse']];
+    for(let i=0;i<questions.length;i++) {
+      const q=questions[i]; if(q.type==='text') continue;
+      const n=records.filter(r=>r.answers[q.id]?.length).length;
+      for(const opt of q.options) {
+        const count=records.filter(r=>r.answers[q.id]?.includes(opt)).length;
+        rows.push([i+1,q.text,opt,n,count,n?formatPercent(100*count/n):'0',records.length-n]);
+      }
+    }
+    rows.push(['10',questions[9].text,'Réponse libre',records.filter(r=>r.answers.q10?.trim()).length,records.filter(r=>r.answers.q10?.trim()).length,'',records.filter(r=>!r.answers.q10?.trim()).length]);
+    download(`bilan_manuels_${stamp()}.csv`,csv(rows),'text/csv;charset=utf-8');
+    notify('Bilan exporté au format CSV.');
+  }
+  function exportRows() {
+    const header=['N° fiche','Date de saisie', ...questions.map((q,i)=>`Q${i+1} — ${q.text}`),...questions.filter(q=>q.options?.includes('Autre')).map(q=>`Précision « Autre » ${q.id.toUpperCase()}`)];
+    const rows=[header];
+    for(const r of records) {
+      const cells=[r.id,r.savedAt];
+      for(const q of questions) cells.push(q.type==='text' ? r.answers[q.id] : (r.answers[q.id]||[]).join(' | '));
+      for(const q of questions.filter(q=>q.options?.includes('Autre'))) cells.push(r.others[q.id]||'');
+      rows.push(cells);
+    }
+    download(`reponses_manuels_${stamp()}.csv`,csv(rows),'text/csv;charset=utf-8');
+    notify('Toutes les fiches ont été exportées au format CSV.');
+  }
+  function exportJson() {
+    download(`sauvegarde_manuels_${stamp()}.json`,JSON.stringify({version:1, exportedAt:new Date().toISOString(),nextId,records},null,2),'application/json;charset=utf-8');
+    notify('Sauvegarde JSON téléchargée. Conservez ce fichier pour pouvoir reprendre la saisie.');
+  }
+  async function importJson(file) {
+    if(!file) return;
+    if(file.size>15*1024*1024) {notify('Fichier trop volumineux.',true); return;}
+    try {
+      const obj=JSON.parse(await file.text());
+      if(!obj || obj.version!==1 || !Array.isArray(obj.records)) throw Error('Ce fichier n’est pas une sauvegarde reconnue.');
+      const loaded=sanitizeRecords(obj.records);
+      if(!confirm(`Importer ${loaded.length} fiche(s) ? Ceci remplacera les ${records.length} fiche(s) actuellement enregistrée(s) dans cette page.`)) return;
+      records=loaded;
+      nextId=Math.max(1,...loaded.map(r=>r.id+1),Number.isSafeInteger(obj.nextId)?obj.nextId:1);
+      persist(); resetForm(); updateAll(); notify(`${records.length} fiche(s) restaurée(s) avec succès.`);
+    } catch(err) { notify(`Import impossible : ${err.message}`,true); }
+    finally { byId('importFile').value=''; }
+  }
+  function selectedRecord() {return records.find(r=>String(r.id)===byId('recordSelect').value);}
+  function wire() {
+    for(const tab of document.querySelectorAll('[data-tab]')) tab.addEventListener('click',()=>{clearNotice();showTab(tab.dataset.tab);});
+    byId('clearForm').addEventListener('click',()=>{resetForm();clearNotice();});
+    byId('printReport').addEventListener('click',()=>window.print());
+    byId('csvSummary').addEventListener('click',exportSummary);
+    byId('exportJson').addEventListener('click',exportJson);
+    byId('exportCsv').addEventListener('click',exportRows);
+    byId('importFile').addEventListener('change',e=>importJson(e.target.files?.[0]));
+    byId('editRecord').addEventListener('click',()=>{const r=selectedRecord(); if(r)fillForm(r);});
+    byId('deleteRecord').addEventListener('click',()=>{
+      const r=selectedRecord(); if(!r) return;
+      if(!confirm(`Supprimer définitivement la fiche n° ${r.id} ?`)) return;
+      records=records.filter(x=>x.id!==r.id); if(editingId===r.id) resetForm();persist();updateAll();notify(`Fiche n° ${r.id} supprimée.`);
+    });
+    byId('deleteAll').addEventListener('click',()=>{
+      if(!records.length) return;
+      if(!confirm(`Effacer toutes les ${records.length} fiches ? Cette action ne pourra être annulée que si vous disposez d’une sauvegarde JSON.`)) return;
+      if(!confirm('Dernière confirmation : supprimer toutes les réponses ?')) return;
+      records=[]; nextId=1; persist(); resetForm();updateAll(); notify('Toutes les fiches ont été effacées.');
+    });
+  }
+  makeForm(); load(); wire(); updateAll(); updateProgress();
+})();
+</script>
+</body>
+</html>
